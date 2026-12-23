@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080e"><title>日迹 HELIOS · 太阳系飞行模拟器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle fill='%23ff934d' r='14' cx='20' cy='20'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='6' stroke='white' fill='none' transform='rotate(-28 20 20)'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="tex/saturn.jpg"><link rel="stylesheet" href="flight.css">
+</head>
+<body>
+<main id="deck">
+ <canvas id="space" aria-label="太阳系三维视窗，可拖动改变视线，滚轮推进或后退"></canvas>
+ <canvas id="overlay"></canvas><div id="shade"></div>
+ <header>
+  <button id="brand" title="返回初始视角" aria-label="返回土星">
+   <svg viewBox="0 0 48 48" fill="none" width="45" height="45"><g transform="rotate(-32 24 24)"><circle cx="24" cy="24" r="14.4" fill="#ff904c"/><path d="M10 19Q-9 26 12 29Q47 32 47 24Q47 21 38 19" stroke="#06090e" stroke-width="4"/><path d="M10 19C-26 32 71 33 38 19" stroke="#fff4e6" stroke-width="2.1"/></g><circle cx="41" cy="8" r="2" fill="#ffedd9"/></svg>
+   <b>日迹</b><span>HELIOS</span>
+  </button>
+  <nav id="mode"><button id="pilot" class="sel"><i data-icon="cockpit"></i>驾驶舱</button><button id="overview"><i data-icon="orbit"></i>轨道总览</button></nav>
+  <section id="tools">
+   <button id="clock" title="调整观测日期和时间流速"><span id="date"></span><span id="time"></span><small>UTC</small></button>
+   <div id="timer"><button id="pause" title="暂停天体运行"><i data-icon="pause"></i></button><button id="rate">1×</button></div>
+   <span class="vline"></span>
+   <button id="sound" title="开启座舱音效" aria-label="音效"><i data-icon="mute"></i></button>
+   <button id="help" title="飞行手册和数据来源" aria-label="飞行手册"><i data-icon="help"></i></button>
+   <button id="full" title="进入全屏" aria-label="全屏"><i data-icon="expand"></i></button>
+  </section>
+ </header>
+ <div id="timePop" class="pop" hidden>
+  <h3>模拟时间 <small>UTC</small></h3>
+  <form id="dateForm"><input id="datePick" type="datetime-local" min="1900-01-01T00:00" max="2100-12-31T23:59" required><button>设定</button></form>
+  <div id="rates"></div>
+  <button id="now"><i data-icon="time"></i>同步当前时间</button>
+ </div>
+ <aside id="target">
+  <button id="catalog"><span class="corner"></span><span id="targetLabel">当前目标</span><i data-icon="list"></i></button>
+  <div id="heading"><h1 id="cn" title="观测记录" tabindex="0"></h1><span id="en"></span></div>
+  <div id="kind"><span id="type"></span><button id="compare" title="按统一比例比较天体直径"><i data-icon="ruler"></i>等比对照</button></div>
+  <div id="specs"></div>
+  <div id="actions"><button class="primary" id="go"></button><button id="around"></button></div>
+ </aside>
+ <section id="note"><button id="featureTitle"></button><p id="featureText"></p><div id="pages"></div></section>
+ <div id="mapTools" hidden>
+  <div id="ranges"></div><div id="tilts"></div>
+  <div id="mapInfo"></div>
+ </div>
+ <div id="hint" role="status" hidden></div>
+ <section id="lower">
+  <div id="speedPanel">
+   <div class="read"><div><span id="distLabel">距云顶</span><strong id="dist"></strong></div><div><span id="speedLabel">相对速度</span><strong id="vel"></strong></div></div>
+   <div id="throttle"><button id="slower" title="减速 [−]" aria-label="减速">−</button><button id="scale" title="设定巡航速度"><div id="bars"></div><div id="setting"></div></button><button id="faster" title="加速 [+]" aria-label="加速">+</button></div>
+  </div>
+  <div id="centerTools">
+   <div id="flightState"></div>
+   <div><button id="lock" title="对准目标 [C]"><i data-icon="focus"></i><span>对准</span></button>
+   <button id="labels" class="on" title="天体与特征标注 [L]"><i data-icon="tag"></i><span>标注</span></button>
+   <button id="clean" title="隐藏仪表 [H]"><i data-icon="frame"></i><span>纯净视野</span></button></div>
+  </div>
+  <div id="manual">
+   <div id="vertical"><button data-key="r" title="垂直上升 [R]"><i data-icon="up"></i>上升</button><button data-key="f" title="垂直下降 [F]"><i data-icon="down"></i>下降</button></div>
+   <div class="pad">
+    <button data-key="w" title="前进 [W]" aria-label="前进"><i data-icon="fore"></i></button>
+    <button data-key="a" title="左移 [A]" aria-label="左移"><i data-icon="left"></i></button>
+    <button id="brake" title="刹停 [空格]" aria-label="刹停"><i data-icon="stop"></i></button>
+    <button data-key="d" title="右移 [D]" aria-label="右移"><i data-icon="right"></i></button>
+    <button data-key="s" title="后退 [S]" aria-label="后退"><i data-icon="aft"></i></button>
+   </div>
+  </div>
+ </section>
+ <footer><div id="dock"></div><button id="satellites" title="卫星目录"><i data-icon="satellite"></i><span>卫星</span></button></footer>
+ <button id="restore" title="显示仪表 [H]" hidden><i data-icon="frame"></i>显示仪表</button>
+ <div id="curtain"></div>
+ <div id="veil" hidden></div><section id="sheet" role="dialog" aria-modal="true" hidden><div class="sheetTop"><h2 id="sheetName"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div><div id="sheetBody"></div></section>
+ <div id="boot"><div class="spinner"></div><b>HELIOS</b><span id="bootText">正在计算天体位置</span></div>
+</main>
+<script src="astronomy.js"></script><script src="data.js"></script><script src="universe.js"></script><script src="science.js"></script>
+<script src="render.js"></script><script src="horizon.js"></script><script src="flight.js"></script><script src="interface.js"></script>
+</body></html>
